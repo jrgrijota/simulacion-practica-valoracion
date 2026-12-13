@@ -333,7 +333,7 @@
     }
     for (var i = s.length - 1, pos = 0; i >= 0; i--) {
       var ch = s[i];
-      if (ch === ',' || ch === ':') { cx = -pos - t * 1.1; if (ch === ',') el('circle', { cx: cx, cy: h, r: t * .62, fill: on }, gg); else { el('circle', { cx: cx, cy: h * .3, r: t * .55, fill: on }, gg); el('circle', { cx: cx, cy: h * .7, r: t * .55, fill: on }, gg); } pos += t * 2.4; continue; }
+      if (ch === ',' || ch === '.' || ch === ':') { cx = -pos - t * 1.1; if (ch !== ':') el('circle', { cx: cx, cy: h, r: t * .62, fill: on }, gg); else { el('circle', { cx: cx, cy: h * .3, r: t * .55, fill: on }, gg); el('circle', { cx: cx, cy: h * .7, r: t * .55, fill: on }, gg); } pos += t * 2.4; continue; }
       cx = -pos - w; 'abcdefg'.split('').forEach(function (k) { seg(k, (SEG[ch] || '').indexOf(k) >= 0); }); pos += w + h * .24;
     }
     return gg;

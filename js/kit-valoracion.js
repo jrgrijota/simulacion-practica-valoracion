@@ -332,13 +332,13 @@
     var e = g(gg);
     el('rect', { x: -w + 14, y: -250, width: 2 * w - 28, height: 190, rx: 3, fill: '#fff', stroke: '#c8cfd3', 'stroke-width': 1 }, e);
     el('rect', { x: -w + 14, y: -250, width: 2 * w - 28, height: 18, fill: '#1e4f8f' }, e);
-    txt(e, 0, -236, 'DISOLUCIÓN VALORADA', { 'font-size': 10, fill: '#fff', 'font-weight': 700, 'text-anchor': 'middle', 'letter-spacing': .5 });
+    txt(e, 0, -236, i18n.t('DISOLUCIÓN VALORADA'), { 'font-size': 10, fill: '#fff', 'font-weight': 700, 'text-anchor': 'middle', 'letter-spacing': .5 });
     txt(e, 0, -186, 'NaOH', { 'font-size': 44, 'font-weight': 800, 'text-anchor': 'middle', fill: TINTA });
-    txt(e, 0, -154, o.conc || '0,1000 mol/L', { 'font-size': 18, 'font-weight': 700, 'text-anchor': 'middle', fill: TINTA });
-    txt(e, 0, -134, 'Hidróxido de sodio', { 'font-size': 11, 'text-anchor': 'middle', fill: '#3b4a56' });
+    txt(e, 0, -154, o.conc || i18n.num(0.1, 4) + ' mol/L', { 'font-size': 18, 'font-weight': 700, 'text-anchor': 'middle', fill: TINTA });
+    txt(e, 0, -134, i18n.t('Hidróxido de sodio'), { 'font-size': 11, 'text-anchor': 'middle', fill: '#3b4a56' });
     LAB.pictogramaGHS(e, { x: -42, y: -90, r: 18, tipo: '!' });
-    txt(e, -16, -94, 'Atención', { 'font-size': 10, 'font-weight': 700, fill: TINTA });
-    txt(e, -16, -82, 'Irrita ojos y piel', { 'font-size': 9, fill: '#3b4a56' });
+    txt(e, -16, -94, i18n.t('Atención'), { 'font-size': 10, 'font-weight': 700, fill: TINTA });
+    txt(e, -16, -82, i18n.t('Irrita ojos y piel'), { 'font-size': 9, fill: '#3b4a56' });
     return gg;
   };
 
@@ -365,7 +365,7 @@
     // etiqueta de cinta escrita a mano
     var e = g(gg, { transform: 'rotate(-1.5 0 -120)' });
     el('rect', { x: -56, y: -160, width: 112, height: 64, rx: 2, fill: 'url(#vCinta)', stroke: '#cbbd8c', 'stroke-width': .8 }, e);
-    txt(e, 0, -134, o.titulo || 'Problema', { 'font-size': 17, 'text-anchor': 'middle', fill: '#1b2a6b', 'font-family': 'Segoe Print, Bradley Hand, Comic Sans MS, cursive' });
+    txt(e, 0, -134, o.titulo || i18n.t('Problema'), { 'font-size': 17, 'text-anchor': 'middle', fill: '#1b2a6b', 'font-family': 'Segoe Print, Bradley Hand, Comic Sans MS, cursive' });
     txt(e, 0, -105, o.letra || 'A', { 'font-size': 30, 'font-weight': 700, 'text-anchor': 'middle', fill: '#1b2a6b', 'font-family': 'Segoe Print, Bradley Hand, Comic Sans MS, cursive' });
     el('rect', { x: -w + 6, y: ysh + 30, width: 5, height: -ysh - 50, rx: 2.5, fill: '#fff', opacity: .8 }, gg);
     return gg;
@@ -386,8 +386,8 @@
     // etiqueta
     var e = g(gg);
     el('rect', { x: -34, y: -112, width: 68, height: 72, rx: 2, fill: '#fff', stroke: '#c8cfd3', 'stroke-width': .8 }, e);
-    txt(e, 0, -94, o.nombre || 'Fenolftaleína', { 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'middle', fill: TINTA });
-    txt(e, 0, -82, o.det || '1 % en etanol', { 'font-size': 7.5, 'text-anchor': 'middle', fill: '#3b4a56' });
+    txt(e, 0, -94, o.nombre || i18n.t('Fenolftaleína'), { 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'middle', fill: TINTA });
+    txt(e, 0, -82, o.det || i18n.t('1 % en etanol'), { 'font-size': 7.5, 'text-anchor': 'middle', fill: '#3b4a56' });
     K.ghs(e, -14, -58, 12, 'llama'); K.ghs(e, 14, -58, 12, 'salud');
     return gg;
   };
@@ -444,7 +444,7 @@
     // mando y rótulo
     el('circle', { cx: -w + 62, cy: -h / 2 + 4, r: 26, fill: 'url(#vTapaNegra)', stroke: '#000', 'stroke-width': 1 }, gg);
     el('line', { x1: -w + 62, y1: -h / 2 + 4, x2: -w + 62 + 18 * Math.cos(-2.2 + (o.vel || .5) * 2.6), y2: -h / 2 + 4 + 18 * Math.sin(-2.2 + (o.vel || .5) * 2.6), stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round' }, gg);
-    txt(gg, -w + 104, -h / 2 - 2, 'AGITAR', { 'font-size': 13, 'font-weight': 700, fill: '#3a4855' });
+    txt(gg, -w + 104, -h / 2 - 2, i18n.t('AGITAR'), { 'font-size': 13, 'font-weight': 700, fill: '#3a4855' });
     txt(gg, -w + 104, -h / 2 + 14, 'rpm', { 'font-size': 11, fill: '#5b6873' });
     el('circle', { cx: w - 34, cy: -h / 2 + 4, r: 5, fill: o.vel ? 'url(#kLed)' : 'url(#kLedOff)' }, gg);
     return gg;
@@ -459,10 +459,10 @@
     el('rect', { x: -w + 4, y: y0 + 3, width: 2 * w - 8, height: 3, rx: 1.5, fill: '#fff', opacity: .9 }, gg);
     el('rect', { x: -w + 16, y: y0 + 14, width: 2 * w - 120, height: h - 34, rx: 8, fill: 'url(#vPanel)', stroke: '#0b0f12', 'stroke-width': 1 }, gg);
     el('rect', { x: -w + 28, y: y0 + 24, width: 2 * w - 144, height: h - 54, rx: 4, fill: 'url(#vLCD)', stroke: '#5b6a55', 'stroke-width': 1 }, gg);
-    K.lcd(gg, w - 150, y0 + 40, o.pH == null ? '--,--' : o.pH.toFixed(2).replace('.', ','), 50, { color: '#1a2419' });
+    K.lcd(gg, w - 150, y0 + 40, o.pH == null ? (i18n.lang === 'en' ? '--.--' : '--,--') : i18n.num(o.pH, 2), 50, { color: '#1a2419' });
     txt(gg, w - 142, y0 + 66, 'pH', { 'font-size': 18, 'font-weight': 800, fill: '#1a2419' });
-    txt(gg, -w + 40, y0 + 112, (o.T || '21,4') + ' °C', { 'font-size': 14, 'font-weight': 600, fill: '#1a2419' });
-    txt(gg, -w + 150, y0 + 112, 'ESTABLE', { 'font-size': 11, 'font-weight': 700, fill: '#1a2419', opacity: o.estable === false ? .15 : 1 });
+    txt(gg, -w + 40, y0 + 112, (o.T || i18n.num(21.4, 1)) + ' °C', { 'font-size': 14, 'font-weight': 600, fill: '#1a2419' });
+    txt(gg, -w + 150, y0 + 112, i18n.t('ESTABLE'), { 'font-size': 11, 'font-weight': 700, fill: '#1a2419', opacity: o.estable === false ? .15 : 1 });
     // teclas
     (o.teclas || [['CAL', -32], ['MEDIR', 8], ['ON', 48]]).forEach(function (t, i) { var ty = y0 + 26 + i * 40; el('rect', { x: w - 92, y: ty, width: 76, height: 30, rx: 6, fill: 'url(#vEsmalte)', stroke: '#7c8a96', 'stroke-width': 1 }, gg); txt(gg, w - 54, ty + 20, t[0], { 'font-size': 13, 'font-weight': 700, 'text-anchor': 'middle', fill: '#3a4855' }); });
     return { g: gg, cable: [w - 30, y0] };
@@ -487,8 +487,8 @@
     el('rect', { x: 0, y: 0, width: W, height: H, rx: 3, fill: '#fdfdfb', stroke: '#c8d0d6', 'stroke-width': 1 }, gg);
     el('path', { d: 'M' + (W * .55) + ' 0 L' + (W * .72) + ' 0 L' + (W * .3) + ' ' + H + ' L' + (W * .13) + ' ' + H + ' Z', fill: '#fff', opacity: .35 }, gg);
     [[16, -6], [W - 60, -6]].forEach(function (c) { el('rect', { x: c[0], y: c[1], width: 44, height: 14, fill: 'url(#vCinta)', opacity: .9, transform: 'rotate(' + (c[0] < 50 ? -4 : 3) + ' ' + (c[0] + 22) + ' 1)' }, gg); });
-    txt(gg, 14, 28, 'INDICADORES', { 'font-size': 15, 'font-weight': 800, 'letter-spacing': 1.3 });
-    txt(gg, W - 14, 28, 'zona de viraje', { 'font-size': 13, fill: '#4a5863', 'text-anchor': 'end' });
+    txt(gg, 14, 28, i18n.t('INDICADORES'), { 'font-size': 15, 'font-weight': 800, 'letter-spacing': 1.3 });
+    txt(gg, W - 14, 28, i18n.t('zona de viraje'), { 'font-size': 13, fill: '#4a5863', 'text-anchor': 'end' });
     var x0 = 158, x1 = W - 14, X = function (v) { return x0 + (x1 - x0) * v / 14; }, filas = [
       ['Naranja de metilo', 3.1, 4.4, '#d6332a', '#f2c230'],
       ['Azul de bromotimol', 6.0, 7.6, '#e8c62a', '#2b5fb0'],
@@ -496,7 +496,7 @@
     filas.forEach(function (f, i) {
       var y = 52 + i * 32, id = 'vInd' + (++n), gr = el('linearGradient', { id: id, x1: X(f[1]), y1: 0, x2: X(f[2]), y2: 0, gradientUnits: 'userSpaceOnUse' }, gg);
       el('stop', { offset: 0, 'stop-color': f[3] }, gr); el('stop', { offset: 1, 'stop-color': f[4] }, gr);
-      txt(gg, 14, y + 13, f[0], { 'font-size': 14, 'font-weight': i === 2 ? 700 : 500 });
+      txt(gg, 14, y + 13, i18n.t(f[0]), { 'font-size': 14, 'font-weight': i === 2 ? 700 : 500 });
       el('rect', { x: x0, y: y, width: x1 - x0, height: 16, rx: 2, fill: 'url(#' + id + ')', stroke: '#b9c3ca', 'stroke-width': .8 }, gg);
       el('line', { x1: X(f[1]), y1: y - 3, x2: X(f[1]), y2: y + 19, stroke: TINTA, 'stroke-width': 1 }, gg);
       el('line', { x1: X(f[2]), y1: y - 3, x2: X(f[2]), y2: y + 19, stroke: TINTA, 'stroke-width': 1 }, gg);

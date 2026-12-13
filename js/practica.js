@@ -389,7 +389,7 @@ function renderChip() {
     const chip = document.getElementById('chip');
     if (E.aviso && ahora - E.aviso.t > 5200) E.aviso = null;
     const est = E.aviso ? [E.aviso.txt, 'aviso'] : textoEstado();
-    const txt = est ? i18n.t(est[0]) : '', clase = est ? est[1] : '';
+    const txt = est ? (E.aviso ? est[0] : i18n.t(est[0])) : '', clase = est ? est[1] : '';
     if (txt + clase === chipAnterior) return;
     chipAnterior = txt + clase;
     chip.hidden = !txt; chip.className = 'estado ' + clase; chip.textContent = txt;

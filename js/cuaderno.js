@@ -102,9 +102,9 @@ function leerNumero(texto) {
     const num = m[1].replace(',', '.');
     return { x: parseFloat(num), dec: num.includes('.') ? num.split('.')[1].length : 0 };
 }
-function unidad(texto) { return String(texto || '').toLowerCase().replace(/[\s·*.×()]/g, '').replace(/−/g, '-').replace('litro', 'l').replace(/s$/, ''); }
+function unidad(texto) { return String(texto || '').toLowerCase().replace(/[\s·*.×()]/g, '').replace(/−/g, '-').replace(/litro|litre|liter/, 'l').replace(/s$/, ''); }
 const U_MOLL = ['mol/l', 'moll-1', 'm', 'mol/dm3', 'mol·l-1'];
-const U_G100 = ['g/100ml', 'g/100cm3', '°', 'º', 'grado'];
+const U_G100 = ['g/100ml', 'g/100cm3', '°', 'º', 'grado', 'degree', 'grau', 'gradu', 'grao'];
 const n1 = v => i18n.num(v, 1), n2 = v => i18n.num(v, 2), n4 = v => i18n.num(v, 4);
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 const ORD = { t: 'Tanteo', f1: '1.ª', f2: '2.ª', f3: '3.ª', f4: '4.ª', f5: '5.ª' };
@@ -367,7 +367,7 @@ function pintarCuaderno(mantenerFoco) {
     const caja = (id, rot, clase) => {
         const ok = !!CU.ok[id], ab = abierto(id, paso), act = ab && primera;
         if (ab) primera = false;
-        return `<input id="dato-${id}" class="caja${clase ? ' ' + clase : ''}${ok ? ' hecha' : act ? ' activa' : ''}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(T(rot))}" value="${esc(CU.txt[id] || '')}" ${ok ? 'readonly' : ab ? '' : 'disabled'}>`;
+        return `<input id="dato-${id}" class="caja${clase ? ' ' + clase : ''}${ok ? ' hecha' : act ? ' activa' : ''}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(rot && rot.ya ? rot.ya : T(rot))}" value="${esc(CU.txt[id] || '')}" ${ok ? 'readonly' : ab ? '' : 'disabled'}>`;
     };
     const cajaUni = (id, rot) => {
         const ok = !!CU.ok[id], ab = abierto(id, paso);
@@ -385,7 +385,7 @@ function pintarCuaderno(mantenerFoco) {
         html += `<table class="t3 val tit"><thead><tr><th scope="col">${T('Valoración')}</th><th scope="col">${T('Lectura inicial')}</th><th scope="col">${T('Lectura final')}</th><th scope="col">${T('NaOH gastado')}</th></tr><tr class="uds"><th></th><th>mL</th><th>mL</th><th>mL</th></tr></thead><tbody>`;
         CU.filas.forEach(r => {
             const act = ['i', 'f', 'g'].some(k => abierto(k + '_' + r, paso)), cl = [act ? 'act' : '', r === 't' ? 'aprox' : '', CU.invalida[r] ? 'pasada' : ''].filter(Boolean).join(' ');
-            html += `<tr${cl ? ` class="${cl}"` : ''}><th scope="row">${T(ORD[r])}${CU.invalida[r] ? `<small>${T('pasada')}</small>` : ''}</th><td>${caja('i_' + r, ORD[r] + ': lectura inicial en mL')}</td><td>${caja('f_' + r, ORD[r] + ': lectura final en mL')}</td><td>${caja('g_' + r, ORD[r] + ': NaOH gastado en mL')}</td></tr>`;
+            html += `<tr${cl ? ` class="${cl}"` : ''}><th scope="row">${T(ORD[r])}${CU.invalida[r] ? `<small>${T('pasada')}</small>` : ''}</th><td>${caja('i_' + r, { ya: T('{o}: lectura inicial en mL', { o: T(ORD[r]) }) })}</td><td>${caja('f_' + r, { ya: T('{o}: lectura final en mL', { o: T(ORD[r]) }) })}</td><td>${caja('g_' + r, { ya: T('{o}: NaOH gastado en mL', { o: T(ORD[r]) }) })}</td></tr>`;
         });
         html += '</tbody></table>';
         if (paso <= 7) {
@@ -412,7 +412,7 @@ function pintarCuaderno(mantenerFoco) {
             const L0 = lectura0();
             E.registros.forEach((q, i) => {
                 const ok = CU.ok['l_' + i], add = ok && L0 != null ? n2(CU.val['l_' + i] - L0) : '';
-                html += `<tr${abierto('l_' + i, paso) && !ok ? ' class="act"' : ''}><th scope="row">${i + 1}</th><td>${caja('l_' + i, 'Punto ' + (i + 1) + ': lectura de la bureta en mL')}</td><td><span class="auto">${add}</span></td><td><span class="auto">${n2(q.pH)}</span></td></tr>`;
+                html += `<tr${abierto('l_' + i, paso) && !ok ? ' class="act"' : ''}><th scope="row">${i + 1}</th><td>${caja('l_' + i, { ya: T('Punto {n}: lectura de la bureta en mL', { n: i + 1 }) })}</td><td><span class="auto">${add}</span></td><td><span class="auto">${n2(q.pH)}</span></td></tr>`;
             });
             if (!E.registros.length) html += `<tr><td colspan="4" class="vacio">${T('Pulsa ANOTAR en el pH-metro para el primer punto (sin NaOH).')}</td></tr>`;
             html += '</tbody></table>';

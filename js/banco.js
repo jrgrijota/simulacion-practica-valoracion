@@ -94,7 +94,7 @@ function renderBotella() {
 function renderFrasco() {
     vaciar(capa.frasco);
     const p = E.prob, abierto = E.anim && E.anim.que === 'pipetear';
-    const t = p.libre ? { titulo: i18n.t(p.titulo), letra: p.letra } : { titulo: i18n.t(p.titulo), letra: p.letra };
+    const t = { titulo: i18n.t(p.titulo), letra: p.libre ? i18n.t('n.º {n}', { n: p.id }) : p.letra };
     K.frascoGL(K.pieza(capa.frasco, 128, Y, S, { w: 140 }), Object.assign(t, { nivel: 170 - 10 * E.pipeteos, sinTapon: abierto }));
 }
 function renderGotero() {
@@ -119,12 +119,12 @@ function renderLavador() {
         const d = posVaso('muestra'), f = Math.min(1, a.t / .3), x0 = 238, y0 = Y;
         const xm = d.x + 58, ym = d.boca - 2 + 131;
         const x = x0 + (xm - x0) * f, y = y0 + (ym - y0) * f;
-        LAB.frascoLavadorDisolucion(K.pieza(g, 0, 0, 1, { apoyo: false }), { x, y, agua: 300 - E.aguaGastada, escala: S });
+        LAB.frascoLavadorDisolucion(K.pieza(g, 0, 0, 1, { apoyo: false }), { x, y, agua: 300 - E.aguaGastada, escala: S, textos: { AGUA: i18n.t('AGUA'), destilada: i18n.t('destilada') } });
         if (f >= 1 && a.chorro) {
             const tx = x - 86 * S, ty = y - 292 * S;
             K.chorro(g, `M${tx} ${ty} Q${tx - 9} ${ty - 2} ${d.x + 7} ${d.boca + 10}`, 1.8);
         }
-    } else LAB.frascoLavadorDisolucion(K.pieza(g, 0, 0, 1, { apoyo: false }), { x: 238, y: Y, agua: 300 - E.aguaGastada, escala: S });
+    } else LAB.frascoLavadorDisolucion(K.pieza(g, 0, 0, 1, { apoyo: false }), { x: 238, y: Y, agua: 300 - E.aguaGastada, escala: S, textos: { AGUA: i18n.t('AGUA'), destilada: i18n.t('destilada') } });
     if (!a) { zona(g, 210, Y - 140, 56, 140); marcoFoco(g, 206, Y - 144, 64, 146, 10); }
     interactivo(g, i18n.t('Frasco lavador. Mantén pulsado (o Intro) para echar agua destilada en la muestra.'));
     capa.lavadorG = g;
@@ -236,7 +236,7 @@ function renderPhmetro() {
     vaciar(capa.phmetro);
     if (!phmetro()) return;
     const ph = E.ph, lect = ph.on && ph.lectura != null ? ph.lectura : null;
-    K.phmetro(K.pieza(capa.phmetro, PH_X, Y, S, { w: 400 }), { pH: lect, T: '21,4', estable: ph.on && ph.estable,
+    K.phmetro(K.pieza(capa.phmetro, PH_X, Y, S, { w: 400 }), { pH: lect, T: i18n.num(21.4, 1), estable: ph.on && ph.estable,
         teclas: [['CAL', 0], [i18n.t('ANOTAR'), 0], [ph.on ? 'OFF' : 'ON', 0]] });
     const g = capa.phmetro, x0 = PH_X + (200 - 92) * S, w = 76 * S, h = 30 * S, y0 = Y - 160 * S;
     capa.teclas = ['cal', 'anotar', 'on'].map((k, i) => {
