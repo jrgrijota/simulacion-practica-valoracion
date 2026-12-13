@@ -36,3 +36,4 @@ body.movil .t3.val .caja { width: 80px; height: 34px; }
 body.movil .t3.val.tit .caja { width: 100%; min-width: 50px; }
 body.movil .t3.val tbody th { padding-left: 8px; }
 .pulsada { opacity: .6; }
+html[lang="eu"] .t3.val.tit thead th { white-space: normal; line-height: 1.15; }   /* «Hasierako irakurketa» no cabe en una línea */

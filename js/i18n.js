@@ -19,7 +19,9 @@
   var dict = DICTS[lang] || {};
 
   function lookup(es) {
-    return Object.prototype.hasOwnProperty.call(dict, es) ? dict[es] : es;
+    if (Object.prototype.hasOwnProperty.call(dict, es)) return dict[es];
+    if (lang !== 'es') (window.__faltan = window.__faltan || new Set()).add(es);   // para las pruebas
+    return es;
   }
 
   function t(es, vars) {

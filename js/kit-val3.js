@@ -113,7 +113,7 @@
       if (ent && k / 20 > 0 || k === 0) txt(gr, re * .6, y - 1.5, String(k / 20), { 'font-size': 5.4, fill: AZUL, 'font-weight': 700, 'text-anchor': 'middle' });
     }
     // rótulo esmaltado en la cabeza
-    [['25 mL', 4.6, 700], ['±0,03', 4, 500], ['Ex 20 °C', 3.1, 500], ['A', 6, 800]].forEach(function (t, i) { txt(gr, 1.6, B.y0 - 70 + i * 9, t[0], { 'font-size': t[1], 'font-weight': t[2], fill: AZUL, 'text-anchor': 'middle' }); });
+    [['25 mL', 4.6, 700], ['±' + i18n.num(0.03, 2), 4, 500], ['Ex 20 °C', 3.1, 500], ['A', 6, 800]].forEach(function (t, i) { txt(gr, 1.6, B.y0 - 70 + i * 9, t[0], { 'font-size': t[1], 'font-weight': t[2], fill: AZUL, 'text-anchor': 'middle' }); });
     // 6 · paredes del tubo: canto oscuro con filo de luz; contorno fino
     el('rect', { x: -re, y: B.top + 6, width: re - ri, height: -204 - B.top - 6, fill: 'url(#wPared)' }, gg);
     el('rect', { x: ri, y: B.top + 6, width: re - ri, height: -204 - B.top - 6, fill: 'url(#wParedR)' }, gg);

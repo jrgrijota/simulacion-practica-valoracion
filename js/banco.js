@@ -236,7 +236,7 @@ function renderPhmetro() {
     vaciar(capa.phmetro);
     if (!phmetro()) return;
     const ph = E.ph, lect = ph.on && ph.lectura != null ? ph.lectura : null;
-    K.phmetro(K.pieza(capa.phmetro, PH_X, Y, S, { w: 400 }), { pH: lect, T: '21,4', estable: ph.on && ph.estable,
+    K.phmetro(K.pieza(capa.phmetro, PH_X, Y, S, { w: 400 }), { pH: lect, T: i18n.num(21.4, 1), estable: ph.on && ph.estable,
         teclas: [['CAL', 0], [i18n.t('ANOTAR'), 0], [ph.on ? 'OFF' : 'ON', 0]] });
     const g = capa.phmetro, x0 = PH_X + (200 - 92) * S, w = 76 * S, h = 30 * S, y0 = Y - 160 * S;
     capa.teclas = ['cal', 'anotar', 'on'].map((k, i) => {

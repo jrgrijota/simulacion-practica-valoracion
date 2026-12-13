@@ -5,8 +5,9 @@ y llena una bureta de 25 mL con NaOH 0,1000 mol/L, mide 10,00 mL de ácido con u
 fenolftaleína hasta el rosa pálido. En Bachillerato sigue además la valoración de un vinagre con un pH-metro, dibuja
 la curva de pH y calcula la acidez del vinagre.
 
-Forma parte de la gama **Prácticas de laboratorio** de [simulaciencia.es](https://simulaciencia.es). De momento solo
-está en español.
+Forma parte de la gama **Prácticas de laboratorio** de [simulaciencia.es](https://simulaciencia.es). Está en español,
+inglés (`?lang=en`), catalán (`?lang=ca`), euskera (`?lang=eu`) y gallego (`?lang=gl`): los textos están en
+`js/i18n-{en,ca,eu,gl}.js`, con el texto español como clave (ver `js/i18n.js`).
 
 ## Lo que deja ver y en la pizarra no se ve
 

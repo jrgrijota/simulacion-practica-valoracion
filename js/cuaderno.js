@@ -367,7 +367,7 @@ function pintarCuaderno(mantenerFoco) {
     const caja = (id, rot, clase) => {
         const ok = !!CU.ok[id], ab = abierto(id, paso), act = ab && primera;
         if (ab) primera = false;
-        return `<input id="dato-${id}" class="caja${clase ? ' ' + clase : ''}${ok ? ' hecha' : act ? ' activa' : ''}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(T(rot))}" value="${esc(CU.txt[id] || '')}" ${ok ? 'readonly' : ab ? '' : 'disabled'}>`;
+        return `<input id="dato-${id}" class="caja${clase ? ' ' + clase : ''}${ok ? ' hecha' : act ? ' activa' : ''}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(Array.isArray(rot) ? rot[0] : T(rot))}" value="${esc(CU.txt[id] || '')}" ${ok ? 'readonly' : ab ? '' : 'disabled'}>`;
     };
     const cajaUni = (id, rot) => {
         const ok = !!CU.ok[id], ab = abierto(id, paso);
@@ -385,7 +385,7 @@ function pintarCuaderno(mantenerFoco) {
         html += `<table class="t3 val tit"><thead><tr><th scope="col">${T('Valoración')}</th><th scope="col">${T('Lectura inicial')}</th><th scope="col">${T('Lectura final')}</th><th scope="col">${T('NaOH gastado')}</th></tr><tr class="uds"><th></th><th>mL</th><th>mL</th><th>mL</th></tr></thead><tbody>`;
         CU.filas.forEach(r => {
             const act = ['i', 'f', 'g'].some(k => abierto(k + '_' + r, paso)), cl = [act ? 'act' : '', r === 't' ? 'aprox' : '', CU.invalida[r] ? 'pasada' : ''].filter(Boolean).join(' ');
-            html += `<tr${cl ? ` class="${cl}"` : ''}><th scope="row">${T(ORD[r])}${CU.invalida[r] ? `<small>${T('pasada')}</small>` : ''}</th><td>${caja('i_' + r, ORD[r] + ': lectura inicial en mL')}</td><td>${caja('f_' + r, ORD[r] + ': lectura final en mL')}</td><td>${caja('g_' + r, ORD[r] + ': NaOH gastado en mL')}</td></tr>`;
+            html += `<tr${cl ? ` class="${cl}"` : ''}><th scope="row">${T(ORD[r])}${CU.invalida[r] ? `<small>${T('pasada')}</small>` : ''}</th><td>${caja('i_' + r, [T('{o}: lectura inicial en mL', { o: T(ORD[r]) })])}</td><td>${caja('f_' + r, [T('{o}: lectura final en mL', { o: T(ORD[r]) })])}</td><td>${caja('g_' + r, [T('{o}: NaOH gastado en mL', { o: T(ORD[r]) })])}</td></tr>`;
         });
         html += '</tbody></table>';
         if (paso <= 7) {
@@ -412,7 +412,7 @@ function pintarCuaderno(mantenerFoco) {
             const L0 = lectura0();
             E.registros.forEach((q, i) => {
                 const ok = CU.ok['l_' + i], add = ok && L0 != null ? n2(CU.val['l_' + i] - L0) : '';
-                html += `<tr${abierto('l_' + i, paso) && !ok ? ' class="act"' : ''}><th scope="row">${i + 1}</th><td>${caja('l_' + i, 'Punto ' + (i + 1) + ': lectura de la bureta en mL')}</td><td><span class="auto">${add}</span></td><td><span class="auto">${n2(q.pH)}</span></td></tr>`;
+                html += `<tr${abierto('l_' + i, paso) && !ok ? ' class="act"' : ''}><th scope="row">${i + 1}</th><td>${caja('l_' + i, [T('Punto {n}: lectura de la bureta en mL', { n: i + 1 })])}</td><td><span class="auto">${add}</span></td><td><span class="auto">${n2(q.pH)}</span></td></tr>`;
             });
             if (!E.registros.length) html += `<tr><td colspan="4" class="vacio">${T('Pulsa ANOTAR en el pH-metro para el primer punto (sin NaOH).')}</td></tr>`;
             html += '</tbody></table>';
@@ -427,8 +427,8 @@ function pintarCuaderno(mantenerFoco) {
             html += `<table class="t3 val res"><tbody>`
                 + `<tr${abierto('veq', paso) ? ' class="act"' : ''}><th scope="row">${T('Punto de equivalencia')}<small>${T('centro del salto')}</small></th><td>${caja('veq', 'Volumen en la equivalencia, en mL')}<span class="u">mL</span></td></tr>`
                 + `<tr${abierto('pheq', paso) ? ' class="act"' : ''}><th scope="row">${T('pH en la equivalencia')}</th><td>${caja('pheq', 'pH en la equivalencia')}<span class="u"></span></td></tr>`;
-            if (paso >= 8) html += `<tr${abierto('cd', paso) ? ' class="act"' : ''}><th scope="row">${T('Vinagre diluido')}<small>0,1000 · ${CU.ok.veq ? n2(CU.val.veq) : 'V'} / 10,00</small></th><td>${caja('cd', 'Concentración del vinagre diluido: valor')}${cajaUni('cd', 'Concentración del vinagre diluido')}</td></tr>`
-                + `<tr${abierto('acidez', paso) ? ' class="act"' : ''}><th scope="row">${T('Acidez del vinagre')}<small>· 10 ${T('(dilución)')} · 60,05 g/mol</small></th><td>${caja('acidez', 'Acidez del vinagre: valor')}${cajaUni('acidez', 'Acidez del vinagre')}</td></tr>`;
+            if (paso >= 8) html += `<tr${abierto('cd', paso) ? ' class="act"' : ''}><th scope="row">${T('Vinagre diluido')}<small>${i18n.num(0.1, 4)} · ${CU.ok.veq ? n2(CU.val.veq) : 'V'} / ${i18n.num(10, 2)}</small></th><td>${caja('cd', 'Concentración del vinagre diluido: valor')}${cajaUni('cd', 'Concentración del vinagre diluido')}</td></tr>`
+                + `<tr${abierto('acidez', paso) ? ' class="act"' : ''}><th scope="row">${T('Acidez del vinagre')}<small>· 10 ${T('(dilución)')} · ${i18n.num(60.05, 2)} g/mol</small></th><td>${caja('acidez', 'Acidez del vinagre: valor')}${cajaUni('acidez', 'Acidez del vinagre')}</td></tr>`;
             html += '</tbody></table>';
             html += tecHtml();
             if (CU.ok.acidez) html += pregunta('indicador', T('¿Por qué aquí vale la fenolftaleína y no el naranja de metilo?'), opcionesIndicador());
