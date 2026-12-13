@@ -1,0 +1,38 @@
+/* ============================================================
+   Valoración ácido-base: añadidos a laboratorio.css
+   ============================================================ */
+/* El aviso va arriba a la derecha del banco, sobre la pared: abajo taparía los frascos */
+body.escritorio .estado { left: 944px; right: auto; top: 14px; bottom: auto; transform: translateX(-100%); max-width: 520px; width: max-content; }
+.estado.bien { background: rgba(232,245,236,.97); border-color: #8cc5a0; color: #17502f; }
+
+.t3.val { width: 100%; }
+.t3.val tbody th { text-align: left; padding-left: 14px; font-weight: 650; white-space: normal; vertical-align: middle; }
+.t3.val td:last-child { text-align: right; white-space: nowrap; padding-right: 12px; }
+.t3.val .caja { width: 76px; height: 25px; }
+.t3.val .caja.uni { width: 64px; margin-left: 4px; text-align: left; padding: 0 5px; }
+.t3.val .caja.uni::placeholder { color: var(--punteada); font-weight: 400; font-size: 13px; }
+.t3.val .u { display: inline-block; width: 52px; text-align: left; padding-left: 6px; color: var(--tinta); font-weight: 600; }
+.t3.val th small { display: block; font-weight: 400; color: var(--suave); font-size: 13px; line-height: 1.15; }
+.t3.val td, .t3.val tbody th { padding-top: 2px; padding-bottom: 2px; }
+.t3.val .auto { display: inline-block; min-width: 76px; text-align: center; font-weight: 700; color: var(--tinta); }
+.t3.val.tit { border-top: 2px solid var(--linea-fina); margin-top: 4px; }
+.t3.val.tit thead th { font-size: 13.5px; line-height: 1.15; text-align: center; padding: 6px 2px 0; font-weight: 650; }
+.t3.val.tit thead th:first-child { text-align: left; padding-left: 14px; }
+.t3.val.tit tr.uds th { padding-top: 0; color: var(--suave); font-weight: 500; }
+.t3.val.tit td { text-align: center; padding-left: 2px; padding-right: 2px; }
+.t3.val.tit td:last-child { padding-right: 12px; }
+.t3.val.tit .caja { width: 70px; }
+.t3.val.tit tr.aprox .caja { font-style: italic; }
+.t3.val.tit tr.pasada .caja { text-decoration: line-through; color: var(--suave); }
+.t3.val.tit tbody th small { display: inline; margin-left: 4px; color: #a3185e; font-weight: 600; }
+.t3.val.ph .caja { width: 74px; }
+.t3.val.ph td.vacio { text-align: left; padding: 6px 14px; color: var(--suave); white-space: normal; }
+.t3 tr.act th { color: var(--toque); }
+.t3.val.res { border-top: 2px solid var(--linea-fina); }
+.fia { padding: 8px 14px; border-bottom: 1px solid var(--linea-fina); line-height: 1.35; }
+.otro { padding: 6px 14px 10px; }
+.mini svg { background: transparent; }
+body.movil .t3.val .caja { width: 80px; height: 34px; }
+body.movil .t3.val.tit .caja { width: 100%; min-width: 50px; }
+body.movil .t3.val tbody th { padding-left: 8px; }
+.pulsada { opacity: .6; }
