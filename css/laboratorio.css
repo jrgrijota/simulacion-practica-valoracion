@@ -238,6 +238,7 @@ body.nivel-libre .solo-guiada, body.nivel-guiada .solo-libre { display: none; }
 .dlg-grafica { width: min(900px, 94vw); border: 1px solid var(--linea); border-radius: 14px; padding: 16px; background: var(--papel); color: var(--texto); }
 .dlg-grafica::backdrop { background: rgba(15,25,35,.55); }
 .dlg-grafica svg { display: block; width: 100%; height: auto; }
+#graf { touch-action: none; }   /* arrastrar el dedo por la gráfica mueve la línea de lectura, no desplaza la página */
 .dlg-grafica .bot { margin-top: 12px; }
 
 /* ============================================================
