@@ -52,6 +52,11 @@ const nGota = () => C_NAOH * V_GOTA / 1000;
 function entregar(vol) {
     const r = E.vasos.residuos, m = E.vasos.muestra;
     if (m.donde === 'bajo') {
+        // un Erlenmeyer de 100 mL rebosa hacia los 125 mL; el vaso del pH-metro, hacia los 180
+        if (m.V + vol > (phmetro() ? 180 : 125)) {
+            if (!m.derramado) { m.derramado = true; if (m.acido) m.usado = true; aviso(i18n.t(phmetro() ? '¡El vaso rebosa! Cierra la llave: se ha perdido muestra.' : '¡El matraz rebosa! Cierra la llave: se ha perdido líquido.')); }
+            return;
+        }
         m.V += vol; m.local += C_NAOH * vol / 1000; m.vBase += vol; m.tImpacto = ahora; m.estela = Math.max(m.estela, Math.min(1, vol / V_GOTA));
         if (m.acido) m.usado = true;
     } else r.agua += vol;
@@ -61,9 +66,9 @@ function mezclar(dt) {
     m.giro *= Math.exp(-dt / 0.9);
     if (m.V <= 0) return;
     // la base que acaba de caer se reparte: deprisa si se agita y si queda mucho ácido que la gaste
-    const agitado = phmetro() ? (E.agitador ? 4 : 0.12) : 0.12 + 3.2 * m.giro;
+    const agitado = phmetro() ? (E.agitador ? 4 : 0.2) : 0.2 + 3.2 * m.giro;
     const p0 = protones(m), resto = p0 > 0 ? Math.max(0, p0 - m.na) / p0 : 0;
-    const k = agitado * (0.6 + 25 * resto);
+    const k = agitado * (1 + 25 * resto);
     if (m.local > 0) {
         const pasa = m.local * (1 - Math.exp(-k * dt));
         m.local -= pasa; m.na += pasa;
@@ -85,6 +90,7 @@ function avanzarBureta(dt) {
     const b = E.bur, m = E.vasos.muestra;
     // el embudo olvidado gotea lo que le quedaba: el nivel sube y la lectura baja
     if (b.embudo && b.embudoResto > 0 && b.lleno) { const d = Math.min(b.embudoResto, 0.012 * dt); b.embudoResto -= d; b.V -= d; }
+    if (E.anim && E.anim.que === 'llenar') return;   // el enjuague vacía la bureta por su cuenta
     b.chorro = false;
     if (!b.lleno || b.llave < A_GOTA) { b.tChorro = 0; return; }
     if (!b.abierta) { b.abierta = true; if (m.donde === 'bajo' && m.V0bur == null) m.V0bur = b.V; }
@@ -156,7 +162,7 @@ function pipetear() {
     if (ocupado()) return;
     if (m.donde === 'bajo' && !phmetro()) { aviso(i18n.t('Saca antes el matraz de debajo de la bureta: la pipeta no cabe junto a la punta.')); return; }
     if (guiada() && m.acido) { aviso(i18n.t(phmetro() ? 'El vaso ya tiene la muestra.' : 'El matraz ya tiene el ácido. Si ya lo has valorado, tócalo para vaciarlo y lavarlo.')); return; }
-    if (guiada() && m.usado) { aviso(i18n.t('Vacía y lava antes el matraz: tócalo.')); return; }
+    if (guiada() && (m.usado || m.derramado)) { aviso(i18n.t('Vacía y lava antes el matraz: tócalo.')); return; }
     E.anim = { que: 'pipetear', t: 0, pos: null, entregado: 0 };
     renderFrasco();
     anunciar(i18n.t('Mides 10,00 mL con la pipeta aforada.'));
@@ -187,7 +193,7 @@ function tocarVaso(q) {
     }
     // en el banco: la muestra ya valorada se vacía; lo demás se cambia por lo que hay bajo la bureta
     if (b.llave > 0 || E.caen.length) { aviso(i18n.t('Cierra la llave antes de cambiar el recipiente.')); return; }
-    if (q === 'muestra' && m.usado) {
+    if (q === 'muestra' && (m.usado || m.derramado)) {
         E.vasos.muestra = muestraVacia('banco'); E.tRosa = 0;
         renderVasos(); anunciar(i18n.t(phmetro() ? 'Vaso vaciado y lavado con agua destilada.' : 'Matraz vaciado y lavado con agua destilada.'));
         if (guiada()) actualizarInterfaz();
@@ -221,10 +227,12 @@ function teclaPH(k) {
     }
     // anotar
     if (!guiada()) { aviso(i18n.t('En el nivel libre, el pH lo apuntas tú en tu guion.')); return; }
+    if (pasoActual() < 5) { aviso(i18n.t('Todavía no: los puntos de la curva se anotan en el paso 5. Sigue el guion.')); return; }
     if (!electrodoDentro()) { aviso(i18n.t('El electrodo no está dentro de la muestra.')); return; }
     if (E.bur.llave > 0 || E.caen.length) { aviso(i18n.t('Cierra la llave antes de anotar.')); return; }
     if (!ph.estable) { aviso(i18n.t('Espera a que el pH-metro marque ESTABLE.')); return; }
     if (E.registros.length && Math.abs(E.registros[E.registros.length - 1].Vreal - E.bur.V) < 0.005) { aviso(i18n.t('Ya has anotado este punto. Añade NaOH antes de anotar otro.')); return; }
+    E.aviso = null;
     E.registros.push({ Vreal: E.bur.V - (E.vasos.muestra.V0bur == null ? E.bur.V : E.vasos.muestra.V0bur), lect: E.bur.V, pH: Math.round(ph.lectura * 100) / 100, cal: ph.cal });
     anunciar(i18n.t('pH {p} anotado. Escribe el volumen que lees en la bureta.', { p: i18n.num(ph.lectura, 2) }));
     actualizarInterfaz();
@@ -298,6 +306,15 @@ function animPipeta(a) {
     const sobreM = { x: xm, y: pm.boca - 26, rot: 0 }, enM = { x: xm, y: pm.boca + (phmetro() ? 34 : 28), rot: 0 };
     let pos, nivel = 0;
     const aforo = -P.yAforo, lleno = aforo + 26;
+    // la muestra se entrega entera aunque un fotograma largo se salte el final del vaciado
+    if (t >= 4.2) {
+        const v = V_PIPETA * tramo(t, 4.2, 5.8) - a.entregado;
+        if (v > 0) {
+            a.entregado += v;
+            const n = muestraPipeteada(E.prob), k = v / V_PIPETA;
+            m.cl += n.cl * k; m.ac += n.ac * k; m.s4 += n.s4 * k; m.V += v; recalcularPH();
+        }
+    }
     if (t < .8) pos = mezcla(reposo, sobreF, suave(tramo(t, 0, .8)));
     else if (t < 1.2) pos = mezcla(sobreF, enF, suave(tramo(t, .8, 1.2)));
     else if (t < 2.4) { pos = enF; nivel = lleno * tramo(t, 1.2, 2.4); }
@@ -305,10 +322,7 @@ function animPipeta(a) {
     else if (t < 3.9) { pos = mezcla(arribaF, sobreM, suave(tramo(t, 3.0, 3.9))); nivel = aforo; }
     else if (t < 4.2) { pos = mezcla(sobreM, enM, suave(tramo(t, 3.9, 4.2))); nivel = aforo; }
     else if (t < 5.8) {
-        pos = enM; const f = tramo(t, 4.2, 5.8); nivel = aforo - (aforo - 16) * f;
-        const v = V_PIPETA * f - a.entregado; a.entregado += v;
-        const n = muestraPipeteada(E.prob), k = v / V_PIPETA;
-        m.cl += n.cl * k; m.ac += n.ac * k; m.s4 += n.s4 * k; m.V += v; recalcularPH();
+        pos = enM; nivel = aforo - (aforo - 16) * tramo(t, 4.2, 5.8);
     }
     else if (t < 6.3) { pos = Object.assign({}, enM, { x: enM.x + 2.5 * Math.sin((t - 5.8) * 18) }); nivel = 16; }
     else if (t < 7.1) { pos = mezcla(Object.assign({}, enM), reposo, suave(tramo(t, 6.3, 7.1))); }
@@ -329,7 +343,14 @@ function animFenol(a) {
     if (t < .45) pos = mezcla(desde, sobre, suave(tramo(t, 0, .45)));
     else if (t < .8) { pos = sobre; const f = tramo(t, .5, .8); if (t >= .5) gotaY = sobre.y + 3 + (ySuperficieMuestra() - sobre.y) * f * f; }
     else if (t < 1.2) {
-        if (!a.echada) { a.echada = true; const m = E.vasos.muestra; if (m.V > 0) { m.gotas++; m.V += 0.04; recalcularPH(); } renderVasos(); anunciar(i18n.t('Una gota de fenolftaleína ({n} en total).', { n: E.vasos.muestra.gotas })); if (guiada()) actualizarInterfaz(); }
+        if (!a.echada) {
+            a.echada = true; const m = E.vasos.muestra;
+            if (m.V > 0) { m.gotas++; m.V += 0.04; recalcularPH(); }
+            renderVasos(); anunciar(i18n.t('Una gota de fenolftaleína ({n} en total).', { n: m.gotas }));
+            if (guiada() && m.V <= 0) aviso(i18n.t(phmetro() ? 'El vaso está vacío: mide antes la muestra con la pipeta.' : 'El matraz está vacío: mide antes el ácido con la pipeta.'));
+            else if (guiada() && m.gotas === 6) aviso(i18n.t('Con tres gotas basta: el indicador también es un ácido débil y gasta algo de NaOH.'));
+            if (guiada()) actualizarInterfaz();
+        }
         pos = mezcla(sobre, desde, suave(tramo(t, .8, 1.2)));
     } else { E.anim = null; renderGotero(); renderPipeta(); return; }
     a.pos = Object.assign(pos, { gotaY });
@@ -462,6 +483,15 @@ function reiniciar() {
     actualizarMandos();
     actualizarInterfaz();
 }
+// Antes de borrar un cuaderno con trabajo hecho se pide un segundo toque
+let confirma = { que: '', t: 0 };
+function hayTrabajo() { return guiada() ? Object.values(CU.ok).some(Boolean) : !!(E.bur.lleno || E.vasos.muestra.acido); }
+function seguro(que) {
+    if (!hayTrabajo() || (confirma.que === que && ahora - confirma.t < 6000)) { confirma = { que: '', t: 0 }; return true; }
+    confirma = { que, t: ahora };
+    aviso(i18n.t('Se borrará todo lo que llevas hecho. Pulsa otra vez para confirmar.'));
+    return false;
+}
 function elegirProblema(id) {
     E.prob = listaProblemas().find(p => String(p.id) === String(id)) || E.prob;
     document.getElementById('select-problema').value = String(E.prob.id);
@@ -502,7 +532,20 @@ function tic(t) {
         if (cambia('pulso', objetoDelPaso())) renderPulso(posPulso(objetoDelPaso()));
     }
     renderChip();
+    mantenerFoco();
     requestAnimationFrame(tic);
+}
+// Los objetos del banco se redibujan a menudo: si el que tenía el foco desaparece, el foco pasa al nuevo
+let focoBanco = '';
+const claveFoco = g => (g.dataset && g.dataset.modo) || String(g.getAttribute('aria-label') || '').split(/[.,:]/)[0];
+function mantenerFoco() {
+    const a = document.activeElement, lienzo = document.getElementById('lienzo');
+    if (a && a !== document.body && lienzo.contains(a) && a.getAttribute('tabindex') != null) { focoBanco = claveFoco(a); return; }
+    if (a && a !== document.body) { focoBanco = ''; return; }
+    if (!focoBanco) return;
+    const nuevo = [].find.call(lienzo.querySelectorAll('[tabindex]'), g => claveFoco(g) === focoBanco);
+    if (nuevo) nuevo.focus({ preventScroll: true });
+    else focoBanco = '';
 }
 
 // ── Ratón, dedo y teclado ──────────────────────────────────
@@ -576,6 +619,12 @@ function prepararPuntero() {
     };
     cont.addEventListener('pointerup', fin);
     cont.addEventListener('pointercancel', fin);
+    cont.addEventListener('lostpointercapture', fin);
+    window.addEventListener('blur', () => fin({}));
+    document.addEventListener('pointerdown', () => { focoBanco = ''; }, true);   // con ratón o dedo el foco no se recupera solo
+    // el frasco lavador se suelta aunque la tecla se levante con el foco en otro sitio
+    document.addEventListener('keyup', e => { if ((e.key === 'Enter' || e.key === ' ') && E.anim && E.anim.que === 'lavar') soltarLavar(); });
+    window.addEventListener('beforeunload', e => { if (hayTrabajo()) { e.preventDefault(); e.returnValue = ''; } });
     // en el móvil, touch-action no basta dentro de un SVG: sin esto la página se desplaza y el gesto se cancela
     const coge = e => e.target.closest && e.target.closest('.coger');
     cont.addEventListener('touchstart', e => { if (coge(e)) e.preventDefault(); }, { passive: false });
@@ -619,6 +668,9 @@ function prepararTeclado() {
 // ── Botones de la lupa: qué se mira ────────────────────────
 function renderLupaControles() {
     if (!svg || !capa.lupaCtl) return;
+    const clave = E.lupa.modo + phmetro();   // lupaAuto la llama en cada fotograma: solo se redibuja si cambia
+    if (capa.lupaCtl.firstChild && capa.lupaCtl._clave === clave) return;
+    capa.lupaCtl._clave = clave;
     vaciar(capa.lupaCtl);
     const modos = [['llave', 'Llave'], ['matraz', phmetro() ? 'Vaso' : 'Matraz'], ['menisco', 'Menisco']], w = 92, x0 = LUPA.x - 1.5 * w, y = LUPA.y + LUPA.r + 18;
     capa.lupaBotones = modos.map((m, i) => {
@@ -664,17 +716,17 @@ function actualizarInterfaz() {
 function prepararControles() {
     const sel = document.getElementById('select-problema');
     rellenarProblemas();
-    sel.addEventListener('change', () => elegirProblema(sel.value));
+    sel.addEventListener('change', () => { if (seguro('problema:' + sel.value)) elegirProblema(sel.value); else sel.value = String(E.prob.id); sel.blur(); });
     sel.disabled = E.fijo;
     document.body.classList.toggle('fijo', E.fijo);
     const nuevoProblema = () => { const lista = listaProblemas(); E.prob = guiada() ? lista[0] : lista[Math.floor(Math.random() * lista.length)]; rellenarProblemas(); reiniciar(); };
-    const cambiarNivel = n => { if (E.nivel === n) return; setNivel(n); nuevoProblema(); };
+    const cambiarNivel = n => { if (E.nivel === n || !seguro('nivel:' + n)) return; setNivel(n); nuevoProblema(); };
     document.getElementById('nivel-guiada').addEventListener('click', () => cambiarNivel('guiada'));
     document.getElementById('nivel-libre').addEventListener('click', () => cambiarNivel('libre'));
-    const cambiarCurso = c => { if (E.curso === c) return; setCurso(c); if (guiada()) nuevoProblema(); else reiniciar(); };
+    const cambiarCurso = c => { if (E.curso === c || !seguro('curso:' + c)) return; setCurso(c); if (guiada()) nuevoProblema(); else reiniciar(); };
     document.getElementById('curso-eso').addEventListener('click', () => cambiarCurso('eso'));
     document.getElementById('curso-bach').addEventListener('click', () => cambiarCurso('bach'));
-    document.getElementById('btn-reiniciar').addEventListener('click', reiniciar);
+    document.getElementById('btn-reiniciar').addEventListener('click', () => { if (seguro('reiniciar')) reiniciar(); });
     document.querySelectorAll('button[data-parte]').forEach(b => b.addEventListener('click', () => { E.panX = b.dataset.parte === 'der' ? 206 : 0; ajustar(); actualizarMandos(); }));
 
     // menú de ajustes
@@ -687,7 +739,7 @@ function prepararControles() {
         if (!menu.hidden) { cerrar(); bAj.focus(); } else cerrarGrafica();
     });
     menu.querySelectorAll('.menu-temas button').forEach(b => b.addEventListener('click', () => setTema(b.dataset.tema, true)));
-    document.getElementById('btn-azar').addEventListener('click', () => { const l = listaProblemas().filter(m => m !== E.prob); if (l.length) elegirProblema(l[Math.floor(Math.random() * l.length)].id); cerrar(); });
+    document.getElementById('btn-azar').addEventListener('click', () => { const l = listaProblemas().filter(m => m !== E.prob); if (l.length && seguro('azar')) elegirProblema(l[Math.floor(Math.random() * l.length)].id); cerrar(); });
     document.getElementById('btn-describir').addEventListener('click', () => { describirInstrumentos(); cerrar(); });
     document.getElementById('btn-enlace').addEventListener('click', () => {
         const url = enlaceClase(), nota = document.getElementById('nota-enlace');
