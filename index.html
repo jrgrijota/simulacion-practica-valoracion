@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valoración ácido-base — Simulación Interactiva</title>
+    <!-- Página pública de esta simulación: simulaciencia.es. Esta dirección (github.io) es la que carga la web dentro de un iframe; la canónica evita que los buscadores la indexen como página aparte. -->
+    <meta name="description" content="Práctica de laboratorio: valora un ácido con NaOH de concentración conocida. Enjuaga y llena la bureta, purga la punta, mide con la pipeta aforada, añade fenolftaleína y busca el rosa pálido gota a gota; en Bachillerato, curva de pH de un vinagre con pH-metro. Nivel guiado y nivel libre.">
+    <link rel="canonical" id="canonical" href="https://simulaciencia.es/simulaciones/practica-valoracion/">
+    <script>(function(){var d={"en":"en/simulations/","ca":"ca/simulacions/","eu":"eu/simulazioak/","gl":"gl/simulacions/"}[new URLSearchParams(location.search).get('lang')];if(d)document.getElementById('canonical').href='https://simulaciencia.es/'+d+'practica-valoracion/';})();</script>
+    <script src="js/i18n-en.js"></script>
+    <script src="js/i18n-ca.js"></script>
+    <script src="js/i18n-eu.js"></script>
+    <script src="js/i18n-gl.js"></script>
+    <script src="js/i18n.js"></script>
+    <link rel="stylesheet" href="css/laboratorio.css">
+    <link rel="stylesheet" href="css/valoracion.css">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="js/estadisticas.js" data-sim="sim-practica-valoracion"></script>
+</head>
+<body class="nivel-guiada curso-eso" data-tema="claro" data-pestana="cuaderno">
+<div class="marco">
+<div class="app" id="app">
+
+    <header class="cabecera">
+        <span class="sello"><a class="sello-web" id="sello" href="https://simulaciencia.es/" target="_blank" rel="noopener" title="Más simulaciones en simulaciencia.es">
+            <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4"><ellipse cx="32" cy="32" rx="26" ry="10"/><ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(-60 32 32)"/></g><circle cx="32" cy="32" r="5" fill="#00a6d6"/></svg><span>simulaciencia.es</span>
+        </a><i class="sello-sep" aria-hidden="true"></i><a class="sello-red" href="https://www.instagram.com/simulaciencia/" target="_blank" rel="noopener" title="SimulaCiencia · Instagram" aria-label="SimulaCiencia · Instagram"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg></a><a class="sello-red" href="https://bsky.app/profile/did:plc:bw7yiixsdd7rfz3o5ddm3gri" target="_blank" rel="noopener" title="SimulaCiencia · Bluesky" aria-label="SimulaCiencia · Bluesky"><svg viewBox="0 0 600 530" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M135.7 44.3C202.4 94.4 274.1 195.9 300 249.5c25.9-53.6 97.6-155.1 164.3-205.2C512.5 8.1 590.6-19.9 590.6 69.1c0 17.8-10.2 149.2-16.2 170.5-20.8 74.2-96.4 93.1-163.7 81.6 117.6 20 147.5 86.3 82.9 152.6-122.7 125.9-176.4-31.6-190.1-72-2.5-7.4-3.7-10.9-3.7-7.9 0-3-1.2.5-3.7 7.9-13.7 40.4-67.4 197.9-190.1 72-64.6-66.3-34.7-132.6 82.9-152.6-67.3 11.5-142.9-7.4-163.7-81.6C19.6 218.3 9.4 86.9 9.4 69.1c0-89 78.1-61 126.3-24.8z"/></svg></a></span>
+        <h1>Valoración ácido-base</h1>
+        <span class="etiq">Práctica</span>
+        <div class="carril" role="group" aria-label="Nivel">
+            <button type="button" id="nivel-guiada" aria-pressed="true" title="Paso a paso, con cuaderno que comprueba">Guiada</button>
+            <button type="button" id="nivel-libre" aria-pressed="false" title="Con guion en papel: la práctica no comprueba nada">Libre</button>
+        </div>
+        <div class="carril" role="group" aria-label="Curso">
+            <button type="button" id="curso-eso" aria-pressed="true">ESO</button>
+            <button type="button" id="curso-bach" aria-pressed="false"><span class="largo">Bachillerato</span><span class="corto">Bach.</span></button>
+        </div>
+        <label class="sr-only" for="select-problema">Problema</label>
+        <select id="select-problema" class="sel"></select>
+        <div class="esp"></div>
+        <button type="button" class="ico" id="btn-reiniciar" title="Empezar de nuevo" aria-label="Empezar de nuevo">↺</button>
+        <button type="button" class="ico" id="btn-ajustes" title="Ajustes" aria-label="Ajustes" aria-expanded="false" aria-controls="menu-ajustes">⚙</button>
+        <button type="button" class="ico" id="btn-pantalla" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+
+        <div id="menu-ajustes" class="menu" hidden>
+            <p class="menu-titulo">Tema visual</p>
+            <div class="menu-temas" role="group" aria-label="Tema visual">
+                <button type="button" data-tema="claro" aria-pressed="true">Claro</button>
+                <button type="button" data-tema="oscuro" aria-pressed="false">Oscuro</button>
+                <button type="button" data-tema="contraste" aria-pressed="false">Alto contraste</button>
+            </div>
+            <hr>
+            <button type="button" class="menu-op" id="btn-azar">Otro problema al azar</button>
+            <button type="button" class="menu-op" id="btn-describir">Describir los instrumentos</button>
+            <button type="button" class="menu-op" id="btn-enlace">Copiar enlace para clase</button>
+            <p class="menu-nota" id="nota-enlace">El enlace abre la práctica con este nivel, este curso y este problema, y no deja cambiarlos.</p>
+        </div>
+    </header>
+
+    <main class="cuerpo">
+
+        <!-- ── BANCO DE LABORATORIO ─────────────────────────────── -->
+        <section class="banco" id="banco" aria-label="Banco de laboratorio">
+            <div class="escenario" id="escenario">
+                <div id="lienzo"></div>
+            </div>
+        </section>
+        <div id="chip" class="estado" hidden></div>
+
+        <!-- En el móvil el banco se ve por partes: se desliza con estos dos botones -->
+        <div class="tactil" id="tactil">
+            <div class="seg partes" role="group" aria-label="Parte del banco">
+                <button type="button" data-parte="izq" aria-pressed="false">◀ Frascos</button>
+                <button type="button" data-parte="der" aria-pressed="true">Bureta y lupa ▶</button>
+            </div>
+        </div>
+
+        <!-- ── GUION Y CUADERNO ─────────────────────────────────── -->
+        <div class="col" id="col">
+            <div class="pestanas" role="tablist" aria-label="Guion y cuaderno">
+                <button type="button" role="tab" id="tab-guion" aria-selected="false" aria-controls="guion">Guion</button>
+                <button type="button" role="tab" id="tab-cuaderno" aria-selected="true" aria-controls="cuaderno">Cuaderno</button>
+            </div>
+
+            <!-- Nivel guiado -->
+            <section class="hoja solo-guiada" id="guion" aria-labelledby="guion-titulo">
+                <button type="button" class="cab cab-boton" id="guion-cab" aria-expanded="true" aria-controls="guion-cuerpo">
+                    <h2 id="guion-titulo">Guion de la práctica</h2>
+                    <span class="nota" id="guion-paso"></span>
+                </button>
+                <div id="guion-cuerpo">
+                    <p class="obj" id="obj-texto"></p>
+                    <ol class="proc" id="lista-pasos"></ol>
+                </div>
+                <ol class="proc plegado" id="guion-plegado" hidden></ol>
+            </section>
+
+            <section class="hoja solo-guiada cuaderno" id="cuaderno" aria-labelledby="cuaderno-titulo">
+                <div class="cab">
+                    <h2 id="cuaderno-titulo">Cuaderno</h2>
+                    <span class="nota" id="cuaderno-nota">Tú escribes; el técnico revisa</span>
+                </div>
+                <div id="cuaderno-cuerpo" class="cuaderno-cuerpo"></div>
+                <div class="pie" id="cuaderno-pie"></div>
+            </section>
+
+            <!-- Nivel libre -->
+            <section class="hoja solo-libre" id="libre" aria-labelledby="libre-titulo">
+                <div class="cab"><h2 id="libre-titulo">Tu guion</h2><span class="nota">En papel</span></div>
+                <p class="texto-libre" data-i18n="nota-libre-valoracion">
+                    Sigue el guion en papel. Apunta en él el <b>número del frasco</b>, tus lecturas de la bureta
+                    y los cálculos. En este nivel la práctica no comprueba nada: cuántas valoraciones haces,
+                    cuánta agua echas y cuándo paras lo decides tú.
+                </p>
+                <div class="campo-libre"><span class="montaje-libre" id="libre-problema"></span></div>
+                <p class="texto-libre nota" data-i18n="nota-libre-gestos-valoracion">La botella llena la bureta (la primera vez, la enjuaga). El embudo se quita tocándolo. La llave se abre arrastrándola a la derecha: poco, gota a gota; mucho, chorro. La pipeta mide 10,00 mL del frasco; el frasco lavador echa agua mientras lo mantienes pulsado; el cuentagotas, una gota de fenolftaleína. El matraz bajo la bureta se agita arrastrándolo en círculos; si queda una gota colgando, tocándolo la recoges con la pared. El ojo sube y baja para leer el menisco.</p>
+            </section>
+        </div>
+
+        <!-- Gráfica ampliada, por encima del banco -->
+        <div id="velo" class="velo" hidden></div>
+        <div id="sobre" class="sobre" role="dialog" aria-labelledby="sobre-titulo" hidden>
+            <div class="cabs">
+                <h3 id="sobre-titulo">Curva de valoración</h3>
+                <div class="esp"></div>
+                <button type="button" class="ico" id="sobre-cerrar" aria-label="Cerrar la gráfica" title="Cerrar la gráfica">✕</button>
+            </div>
+            <svg id="graf" viewBox="0 0 796 446" role="img" tabindex="0" aria-label="Curva de pH frente al NaOH añadido. Flechas: mover la línea de lectura."></svg>
+            <div class="pie2"><span id="graf-texto" aria-live="polite"></span><div class="esp"></div><button type="button" class="bot" id="graf-hcl" hidden>Comparar con HCl</button></div>
+        </div>
+    </main>
+</div>
+</div>
+
+<div id="anuncio" class="sr-only" aria-live="polite"></div>
+
+<script src="js/lab/fondo-disolucion.js"></script>
+<script src="js/lab/cristales-ghs-disolucion.js"></script>
+<script src="js/lab/frasco-lavador-disolucion.js"></script>
+<script src="js/lab/vaso-disolucion.js"></script>
+<script src="js/kit-base.js"></script>
+<script src="js/kit-valoracion.js"></script>
+<script src="js/kit-val3.js"></script>
+<script src="js/kit-practica.js"></script>
+<script src="js/quimica.js"></script>
+<script src="js/banco.js"></script>
+<script src="js/cuaderno.js"></script>
+<script src="js/practica.js"></script>
+</body>
+</html>
