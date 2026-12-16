@@ -105,8 +105,8 @@ h1 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -.2px; color:
 .banco { border-radius: 12px; overflow: hidden; position: relative; box-shadow: 0 0 0 1px var(--linea); background: #e5ebef; }
 .escenario { position: absolute; left: 0; top: 0; width: 946px; height: 692px; transform-origin: 0 0; }
 #lienzo svg { display: block; user-select: none; -webkit-user-select: none; }
-#lienzo .coger { cursor: grab; touch-action: none; }
-#lienzo .coger.cogido { cursor: grabbing; }
+#lienzo .coger { cursor: pointer; touch-action: none; }
+#lienzo .coger.cogido { cursor: pointer; }
 #lienzo .tecla { cursor: pointer; }
 #lienzo .tecla.pulsada .cara { transform: translateY(2px); }
 #lienzo [tabindex] { outline: none; }
@@ -388,7 +388,7 @@ body.movil .tactil { gap: 6px; }
    Calor específico de un metal: añadidos
    ============================================================ */
 body.escritorio .estado { left: 485px; top: auto; bottom: 24px; transform: translateX(-50%); max-width: 700px; width: max-content; white-space: normal; line-height: 1.25; }
-#lienzo.cogiendo, #lienzo.cogiendo .coger { cursor: grabbing; }
+#lienzo.cogiendo, #lienzo.cogiendo .coger { cursor: pointer; }
 .t3.cal tbody th { text-align: left; padding-left: 14px; font-weight: 650; white-space: normal; }
 .t3.cal td:last-child, .t3.cal th:last-child { text-align: right; white-space: nowrap; }
 .t3.cal .caja { width: 74px; height: 25px; }
