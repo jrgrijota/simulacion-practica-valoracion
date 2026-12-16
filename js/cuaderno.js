@@ -64,7 +64,7 @@ function pasoActual() {
         return 9;
     }
     if (!(L.p1 = L.p1 || b.enjuagada)) return 1;
-    if (!(L.p2 = L.p2 || (b.lleno && !b.embudo && b.llave === 0))) return 2;
+    if (!(L.p2 = L.p2 || (b.lleno && !b.embudo && !b.burbuja && b.llave === 0))) return 2;
     if (!(L.p3 = L.p3 || (o.va && o.cb))) return 3;
     if (!(L.p4 = L.p4 || (m.acido && m.V >= 28 && m.gotas > 0))) return 4;
     if (!filaHecha('t')) return 5;
@@ -97,12 +97,14 @@ function renderGuion() {
 
 // ── Leer lo que escribe el alumno ──────────────────────────
 function leerNumero(texto) {
-    const m = /^(-?\d+(?:[.,]\d+)?)$/.exec(String(texto || '').trim().replace('−', '-').replace(/\s+/g, ''));
+    // admite coma, punto o apóstrofo decimal («10'50») y una unidad pegada detrás («10,50 mL»), que se devuelve aparte
+    const t = String(texto || '').trim().replace(/[−–—]/g, '-').replace(/['´’`]/g, ',');
+    const m = /^(-?\s*\d+(?:[.,]\d+)?)\s*([a-zA-Zµ°º/·.\-\d³]*)$/.exec(t);
     if (!m) return null;
-    const num = m[1].replace(',', '.');
-    return { x: parseFloat(num), dec: num.includes('.') ? num.split('.')[1].length : 0 };
+    const num = m[1].replace(/\s+/g, '').replace(',', '.');
+    return { x: parseFloat(num), dec: num.includes('.') ? num.split('.')[1].length : 0, resto: m[2] || '' };
 }
-function unidad(texto) { return String(texto || '').toLowerCase().replace(/[\s·*.×()]/g, '').replace(/−/g, '-').replace(/litro|litre|liter/, 'l').replace(/s$/, ''); }
+function unidad(texto) { return String(texto || '').toLowerCase().replace(/[\s·*.×()]/g, '').replace(/[−–]/g, '-').replace(/³/g, '3').replace(/^molar$/, 'm').replace(/litro|litre|liter/, 'l').replace(/s$/, ''); }
 const U_MOLL = ['mol/l', 'moll-1', 'm', 'mol/dm3', 'mol·l-1'];
 const U_G100 = ['g/100ml', 'g/100cm3', '°', 'º', 'grado', 'degree', 'grau', 'gradu', 'grao'];
 const n1 = v => i18n.num(v, 1), n2 = v => i18n.num(v, 2), n4 = v => i18n.num(v, 4);
@@ -128,7 +130,11 @@ function comprobar(id) {
     const bien = msg => { CU.ok[id] = true; CU.tec = { tipo: 'bien', msg }; };
     const revisa = msg => { CU.ok[id] = false; CU.tec = { tipo: 'revisa', msg }; };
     const hecho = () => { renderGuion(); renderCuaderno(true); if (CU.tec) anunciar((CU.tec.tipo === 'bien' ? '' : T('Revisa:') + ' ') + CU.tec.msg); };
-    const e = leerNumero(texto), conUnidad = ['c', 'cd', 'acidez'].includes(id), u = unidad(CU.uni[id]);
+    const e = leerNumero(texto), conUnidad = ['c', 'cd', 'acidez'].includes(id);
+    // la unidad escrita en la casilla del número vale si la de al lado está vacía
+    if (e && e.resto && conUnidad && !(CU.uni[id] || '').trim()) { CU.uni[id] = e.resto; e.resto = ''; }
+    const u = unidad(CU.uni[id]), fija = id === 'cb' ? U_MOLL : ['ml', 'cm3'];
+    if (e && e.resto && !conUnidad && !fija.includes(unidad(e.resto))) { revisa(T('Escribe solo el número, por ejemplo {ej}. La unidad ya está escrita.', { ej: n2(10.5) })); return hecho(); }
     if (!e) { revisa(T(conUnidad ? 'En la primera casilla escribe solo el número, por ejemplo {ej}. La unidad va en la casilla de al lado.' : 'Escribe solo el número, por ejemplo {ej}. La unidad ya está escrita.', { ej: n2(10.5) })); return hecho(); }
     if (conUnidad && !u) { revisa(T('Falta la unidad: un número sin unidad no dice qué has medido. Escríbela en la casilla de al lado.')); return hecho(); }
     const x = e.x;
@@ -137,6 +143,7 @@ function comprobar(id) {
         if (!m.acido) revisa(T('Mide antes la muestra con la pipeta: tócala.'));
         else if (Math.abs(x - 10) > 0.001) revisa(T('Mira la pipeta: es aforada de 10 mL (lo pone en el bulbo y lo dice la franja naranja).'));
         else if (e.dec < 2) revisa(T('Faltan cifras: una pipeta aforada de clase A da 10,00 mL (± 0,02).'));
+        else if (e.dec > 2) revisa(T('Sobran cifras: la pipeta da 10,00 mL ± 0,02; la milésima no se conoce.'));
         else { CU.val.va = 10; bien(T('Bien: 10,00 mL, con la incertidumbre de la pipeta (± 0,02 mL).')); }
     } else if (id === 'cb') {
         if (Math.abs(x - C_NAOH) > 1e-6) revisa(T('Míralo en la etiqueta de la botella de NaOH.'));
@@ -144,6 +151,7 @@ function comprobar(id) {
         else { CU.val.cb = C_NAOH; bien(T('Apuntado. Es una disolución valorada: su concentración se conoce bien.')); }
     } else if (/^[ifg]_/.test(id)) {
         const k = id[0], r = id.slice(2), tanteo = r === 't', f = CU.fila[r] || (CU.fila[r] = {});
+        if (m.derramado && k !== 'g') { revisa(T(phmetro() ? 'El vaso ha rebosado y se ha perdido muestra: así no vale. Tócalo para vaciarlo y empieza con otra.' : 'El matraz ha rebosado y se ha perdido líquido: esta valoración no vale. Tócalo en el banco para vaciarlo y prepara otro.')); return hecho(); }
         if (k === 'i') {
             if (!b.lleno) revisa(T('La bureta está vacía: llénala antes.'));
             else if (!m.acido || !m.gotas) revisa(T('Prepara antes el matraz: ácido, agua y fenolftaleína.'));
@@ -164,6 +172,7 @@ function comprobar(id) {
             else if (f.m !== m || m.donde !== 'bajo') revisa(T('La lectura final se toma con el matraz que has valorado bajo la bureta.'));
             else if (b.llave > 0 || E.caen.length) revisa(T('Cierra la llave antes de leer.'));
             else if (colorMuestra().a < .03) revisa(T('Todavía no has llegado al final: el matraz sigue incoloro. Sigue añadiendo NaOH mientras agitas.'));
+            else if (!tanteo && colorFenol(phDe(Object.assign({}, m, { na: m.na + m.local, local: 0 }), m.V), m.gotas, m.V).a < .03) revisa(T('Espera: ese rosa es solo de lo último que ha caído. Agita el matraz: si se va, todavía no has llegado. El final es un rosa pálido que dura 30 s.'));
             else {
                 const pega = revisarLectura(x, e.dec, real, tanteo);
                 if (pega) revisa(pega);
@@ -202,7 +211,8 @@ function comprobar(id) {
         const filas = filasPH(), s = saltoMax(filas);
         if (filas.length < 4 || !s) revisa(T('Anota antes los puntos de la curva.'));
         else if (id === 'veq') {
-            if (x < s.a.V - 0.04 || x > s.b.V + 0.04) revisa(T('Busca dónde la curva es más empinada: entre {a} y {b} mL el pH sube de {p} a {q}. La equivalencia está en ese tramo.', { a: n2(s.a.V), b: n2(s.b.V), p: n2(s.a.pH), q: n2(s.b.pH) }));
+            if (s.b.V - s.a.V > 0.6) revisa(T('Entre {a} y {b} mL no tienes ningún punto, y ahí está todo el salto: así no se puede leer su centro. Repite la curva con otra muestra (↺) y, cerca del salto, añade de 0,10 en 0,10 mL.', { a: n2(s.a.V), b: n2(s.b.V) }));
+            else if (x < s.a.V - 0.04 || x > s.b.V + 0.04) revisa(T('Busca dónde la curva es más empinada: entre {a} y {b} mL el pH sube de {p} a {q}. La equivalencia está en ese tramo.', { a: n2(s.a.V), b: n2(s.b.V), p: n2(s.a.pH), q: n2(s.b.pH) }));
             else if (e.dec < 2) revisa(T('Escribe el volumen con dos decimales, como tus lecturas.'));
             else { CU.val.veq = x; bien(T('Bien: la equivalencia está a {v} mL, en el centro del salto.', { v: n2(x) })); }
         } else {
@@ -234,7 +244,7 @@ function mensajeConcordancia(r) {
     const T = (s, v) => i18n.t(s, v), v = CU.val['g_' + r], f = CU.fila[r] || {};
     if (CU.invalida[r]) return T('{v} mL, pero pasado de color: no cuenta. Prepara otro matraz.', { v: n2(v) });
     const par = parConcordante();
-    if (par) return T('{a} y {b} mL: se llevan {d} mL, menos de 0,10. Concuerdan: calcula con la media.', { a: n2(CU.val['g_' + par.a]), b: n2(CU.val['g_' + par.b]), d: n2(par.d) });
+    if (par) return T('{a} y {b} mL: se llevan {d} mL, no más de 0,10. Concuerdan: calcula con la media.', { a: n2(CU.val['g_' + par.a]), b: n2(CU.val['g_' + par.b]), d: n2(par.d) });
     const otras = finasValidas().filter(q => q !== r);
     if (!otras.length) return T('{v} mL. Una sola medida no basta: prepara otro matraz y repite.', { v: n2(v) });
     const q = otras[otras.length - 1], d = Math.abs(v - CU.val['g_' + q]), conBurbuja = [r, q].find(k => CU.fila[k] && CU.fila[k].burbuja);
