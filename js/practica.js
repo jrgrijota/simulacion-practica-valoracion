@@ -66,7 +66,7 @@ function mezclar(dt) {
     m.giro *= Math.exp(-dt / 0.9);
     if (m.V <= 0) return;
     // la base que acaba de caer se reparte: deprisa si se agita y si queda mucho ácido que la gaste
-    const agitado = phmetro() ? (E.agitador ? 4 : 0.2) : 0.2 + 3.2 * m.giro;
+    const agitado = phmetro() ? (E.agitador ? 4 : 0.5) : 0.2 + 3.2 * m.giro;
     const p0 = protones(m), resto = p0 > 0 ? Math.max(0, p0 - m.na) / p0 : 0;
     const k = agitado * (1 + 25 * resto);
     if (m.local > 0) {
@@ -247,7 +247,7 @@ function avanzarPH(dt) {
         return;
     }
     if (!electrodoDentro()) { ph.lectura = null; ph.estable = false; return; }
-    const real = E.vasos.muestra.pH + (ph.cal ? 0 : 0.32), tau = E.agitador ? 0.7 : 3;
+    const real = E.vasos.muestra.pH + (ph.cal ? 0 : 0.32), tau = E.agitador ? 0.7 : 2.1;
     ph.lectura = ph.lectura == null ? 7 : ph.lectura + (real - ph.lectura) * (1 - Math.exp(-dt / tau));
     ph.estable = Math.abs(real - ph.lectura) < 0.006 && E.bur.llave === 0 && !E.caen.length;
 }
@@ -385,6 +385,10 @@ function lupaAuto(forzar) {
     let modo = 'menisco';
     if (b.lleno && (b.llave >= A_GOTA || E.caen.length)) modo = m.donde === 'bajo' ? 'matraz' : 'llave';
     else if (guiada() && b.lleno && b.burbuja && !m.acido && E.vasos.residuos.donde === 'bajo') modo = 'llave';
+    // en pantallas pequeñas el matraz se ve pequeño: cerca del final la lupa se queda en él
+    // hasta que el rosa aguanta (luego vuelve al menisco para leer)
+    else if (!document.body.classList.contains('escritorio') && !phmetro() && m.donde === 'bajo' && m.acido && m.gotas
+        && E.tRosa <= 4 && (E.tCerca > 0 || colorMuestra().a > .03 || m.estela > .05)) modo = 'matraz';
     if (modo === 'menisco' && E.lupa.modo !== 'menisco' && b.lleno) { E.lupa.modo = 'menisco'; E.lupa.yOjo = clamp(yMenisco(b.V), Y_OJO_MIN(), Y_OJO_MAX()); }
     E.lupa.modo = modo;
     renderLupaControles();
