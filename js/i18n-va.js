@@ -6,6 +6,7 @@ window.I18N_VA = {
   "Práctica": "Pràctica",
   "Guiada": "Guiada",
   "Libre": "Lliure",
+  "Bach.": "Batx.",
   "Bachillerato": "Batxillerat",
   "Problema": "Problema",
   "Tema visual": "Tema visual",
