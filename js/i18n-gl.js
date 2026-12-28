@@ -269,7 +269,7 @@ window.I18N_GL = {
   "Llenar la bureta, quitar el embudo y purgar la punta": "Encher a bureta, quitar o funil e purgar a punta",
   "Toca otra vez la botella y quita el embudo. Abre la llave del todo un momento sobre el vaso de residuos: el aire bajo la llave se contaría como volumen gastado. Deja el menisco en el 0 o un poco por debajo.": "Toca outra vez a botella e quita o funil. Abre a chave de todo un momento sobre o vaso de residuos: o aire baixo a chave contaríase como volume gastado. Deixa o menisco no 0 ou un pouco por debaixo.",
   "Medir 10,00 mL de ácido con la pipeta aforada": "Medir 10,00 mL de ácido coa pipeta aforada",
-  "Enjuágala antes con el ácido; el matraz, solo con agua. No soples la última gota. Apunta el volumen y la concentración del NaOH (está en la botella).": "Enxágüaa antes co ácido; o matraz, só con auga. Non soples a última pinga. Apunta o volume e a concentración do NaOH (está na botella).",
+  "Enjuágala antes con el ácido; el matraz, solo con agua. No soples la última gota. Apunta el volumen y la concentración del NaOH (está en la botella).": "Enxágüaa antes co ácido; o matraz, só con auga. Non sopres a última pinga. Apunta o volume e a concentración do NaOH (está na botella).",
   "Añadir unos 25 mL de agua y tres gotas de fenolftaleína": "Engadir uns 25 mL de auga e tres pingas de fenolftaleína",
   "Mantén pulsado el frasco lavador y toca el cuentagotas. ¿Cambia el agua el resultado? Lo comprobarás.": "Mantén premido o frasco lavador e toca o contagotas. Cambia a auga o resultado? Comprobaralo.",
   "Valoración de tanteo: buscar el volumen aproximado": "Valoración de tanteo: buscar o volume aproximado",
