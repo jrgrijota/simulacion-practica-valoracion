@@ -131,7 +131,7 @@ window.I18N_PT = {
   "Falta deshacer la dilución: el vinagre de la botella es diez veces más concentrado que el que has valorado.": "Falta desfazer a diluição: o vinagre do frasco é dez vezes mais concentrado que o que você titulou.",
   "Mira los 100 mL: en un litro habría {a} g; en 100 mL, la décima parte.": "Olhe os 100 mL: num litro haveria {a} g; em 100 mL, a décima parte.",
   "Repasa la cuenta: {c} · 10 (dilución) · 60,05 g/mol da los gramos por litro; en 100 mL, la décima parte.": "Revise a conta: {c} · 10 (diluição) · 60,05 g/mol dá os gramas por litro; em 100 mL, a décima parte.",
-  "Acidez: {a} g/100 mL. La etiqueta dice 6°: estás a un {p} %. Contesta la pregunta.": "Acidez: {a} g/100 mL. O rótulo diz 6°: você está a {p} %. Responda a pergunta.",
+  "Acidez: {a} g/100 mL. La etiqueta dice 6°: estás a un {p} %. Contesta la pregunta.": "Acidez: {a} g/100 mL. O rótulo diz 6°: você está a {p} %. Responda à pergunta.",
   "{v} mL, pero pasado de color: no cuenta. Prepara otro matraz.": "{v} mL, mas passou da cor: não conta. Prepare outro erlenmeyer.",
   "{v} mL. Una sola medida no basta: prepara otro matraz y repite.": "{v} mL. Uma só medida não basta: prepare outro erlenmeyer e repita.",
   "No concuerdan: se llevan {d} mL. En la valoración {n} salió la burbuja de aire que había bajo la llave: la bureta contó 0,15 mL que nunca llegaron al matraz. Por eso se purga la punta antes de empezar. Repite.": "Não concordam: diferem {d} mL. Na titulação {n} saiu a bolha de ar que havia sob a torneira: a bureta contou 0,15 mL que nunca chegaram ao erlenmeyer. Por isso se purga a ponta antes de começar. Repita.",
